@@ -253,8 +253,10 @@ function createProject(name: string) {
   // npm から入れたものではなく手元のリポジトリから動かしているときは、そのリポジトリを依存先にする
   const real = realpathSync(packageRoot);
   const local = !real.split(/[\\/]/).includes("node_modules");
-  const dependency = local ? `file:${real}` : `^${version}`;
-  const uiDependency = local ? `file:${join(real, "ui")}` : `^${version}`; // nene-lang-ui は nene-lang と同じ版で出す
+  // Windows の \ は package.json の文字列の中でエスケープとして読まれるので、/ にそろえる
+  const path = real.split("\\").join("/");
+  const dependency = local ? `file:${path}` : `^${version}`;
+  const uiDependency = local ? `file:${path}/ui` : `^${version}`; // nene-lang-ui は nene-lang と同じ版で出す
   copyTemplate(join(packageRoot, "template"), dir, { name: basename(dir), dependency, uiDependency });
   if (local) console.log(paint("2", `（手元の ${real} を使うプロジェクトとして作ります）\n`));
   console.log(`${paint("32", "✓")} ${name} を作りました
