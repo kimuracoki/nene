@@ -9,7 +9,8 @@ if (!file.endsWith(".ts")) process.exit(0);
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 try {
-  execFileSync(join(root, "node_modules", ".bin", "tsc"), { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+  // .bin/tsc は Windows ではそのまま起動できないので、node で JS の入口を動かす
+  execFileSync(process.execPath, [join(root, "node_modules", "typescript", "bin", "tsc")], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
 } catch (e) {
   // 終了コード 2 で、標準エラーの内容が Claude に届く（tsc はエラーを標準出力に出す）
   process.stderr.write(String(e.stdout ?? "") + String(e.stderr ?? ""));
